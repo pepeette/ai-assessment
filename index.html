@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Readiness Assessment — BALTDEFCOL</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#2D2926;--green:#1A5E35;--gold:#B8972A;--olive:#496245;
+  --soft:#888780;--rule:#E0DDD9;--bg:#F8F7F5;--bgcard:#FFFFFF;
+  --tgreen:#E3EBE6;--tgold:#F6F2E5;--red:#9B2335;--tred:#F0DADA;
+}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 0 60px}
+.shell{width:100%;max-width:680px;background:var(--bgcard);border:1px solid var(--rule);margin:28px 12px;overflow:hidden}
+.hdr{background:var(--ink);padding:22px 28px 16px}
+.hdr-sup{font-size:9px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px}
+.hdr h1{font-family:Georgia,serif;font-size:18px;font-weight:400;color:#fff;font-style:italic;line-height:1.35;margin-bottom:14px}
+.prog-bg{height:1px;background:rgba(255,255,255,.15)}
+.prog-fill{height:1px;background:var(--gold);transition:width .5s ease}
+.strip{padding:7px 28px;display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-bottom:1px solid var(--rule)}
+.strip-lbl{font-size:9.5px;font-weight:700;color:var(--soft);letter-spacing:.1em;text-transform:uppercase}
+.strip-step{font-size:9.5px;color:var(--soft)}
+.body{padding:24px 28px}
+.w-intro{font-size:13.5px;line-height:1.85;color:var(--ink);margin-bottom:20px}
+.w-intro p{margin-bottom:11px}
+.w-meta{display:flex;gap:1px;margin-bottom:20px;border:1px solid var(--rule);overflow:hidden}
+.w-meta-item{flex:1;padding:10px 6px;text-align:center;background:var(--bg);border-right:1px solid var(--rule)}
+.w-meta-item:last-child{border-right:none}
+.w-meta-n{font-size:10.5px;font-weight:700;color:#536254;line-height:1.5}
+.data-note{font-size:10.5px;color:var(--soft);line-height:1.7;padding:9px 13px;background:var(--bg);border-left:2px solid var(--rule);margin-bottom:18px}
+.q-label{font-size:9.5px;font-weight:700;color:var(--soft);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.scenario{background:var(--tgold);border-left:2px solid var(--gold);padding:12px 14px;margin-bottom:13px}
+.sc-tag{font-size:9px;font-weight:700;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.sc-body{font-size:12.5px;color:var(--ink);line-height:1.7}
+.note{font-size:10.5px;color:var(--soft);background:var(--bg);padding:8px 11px;margin-bottom:12px;line-height:1.6;border-left:2px solid var(--rule)}
+.question{font-size:14px;color:var(--ink);font-weight:400;margin-bottom:13px;line-height:1.6}
+.opts{display:flex;flex-direction:column;gap:5px;margin-bottom:20px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border:1px solid var(--rule);cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--green);background:var(--tgreen)}
+.opt.sel{border-color:var(--green);background:var(--tgreen)}
+.opt-ltr{font-size:9.5px;font-weight:700;color:var(--soft);background:var(--bg);min-width:17px;height:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.opt.sel .opt-ltr{background:var(--green);color:#fff}
+.opt-txt{font-size:12px;color:var(--ink);line-height:1.55}
+.cap-intro{font-size:13px;color:var(--ink);line-height:1.7;background:var(--tgreen);border-left:2px solid var(--green);padding:12px 14px;margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:9.5px;font-weight:700;color:var(--soft);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.field input{width:100%;padding:9px 11px;border:1px solid var(--rule);font-size:13px;color:var(--ink);font-family:Arial,sans-serif;transition:border-color .15s;background:#fff}
+.field input:focus{outline:none;border-color:var(--green)}
+.err{font-size:10.5px;color:var(--red);margin-top:3px;display:none}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.btn-p{background:var(--ink);color:#fff;padding:10px 22px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;cursor:pointer;border:none;letter-spacing:.04em;transition:opacity .15s}
+.btn-p:hover{opacity:.82}
+.btn-p:disabled{background:var(--rule);color:var(--soft);cursor:default}
+.btn-s{background:transparent;color:var(--soft);border:1px solid var(--rule);padding:10px 16px;font-family:Arial,sans-serif;font-size:12px;cursor:pointer}
+.btn-s:hover{border-color:var(--ink);color:var(--ink)}
+.step-info{font-size:10.5px;color:var(--soft)}
+.sending{text-align:center;padding:52px 28px}
+.spinner{width:26px;height:26px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sending p{font-size:13px;color:var(--soft)}
+.res-hdr{background:var(--ink);padding:26px 28px}
+.res-eyebrow{font-size:9px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px}
+.res-hdr h2{font-family:Georgia,serif;font-size:20px;font-weight:400;color:#fff;font-style:italic;margin-bottom:5px;line-height:1.3}
+.res-sub{font-size:11.5px;color:rgba(255,255,255,.55);margin-bottom:18px}
+.axis-row{display:flex;gap:8px}
+.ax-box{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:11px 12px}
+.ax-lbl{font-size:9px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.ax-val{font-family:Georgia,serif;font-size:26px;font-weight:400;color:#fff}
+.ax-desc{font-size:10px;color:rgba(255,255,255,.45);margin-top:3px}
+.rb{padding:24px 28px}
+.rb-sh{font-size:9.5px;font-weight:700;color:var(--soft);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:5px;margin-bottom:12px}
+.insight{border-left:2px solid var(--rule);padding:11px 14px;font-size:12.5px;color:var(--ink);line-height:1.8;margin-bottom:14px;background:var(--bg)}
+.insight.g{border-left-color:var(--green);background:var(--tgreen)}
+.insight.a{border-left-color:var(--gold);background:var(--tgold)}
+.pillars{margin-bottom:14px}
+.prow{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.plbl{font-size:10.5px;color:#536254;width:155px;flex-shrink:0}
+.ptrack{flex:1;height:3px;background:var(--rule);overflow:hidden}
+.pfill{height:3px;transition:width 1s ease}
+.pscore{font-size:10.5px;color:var(--soft);font-weight:700;width:28px;text-align:right}
+.kit-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.kcard{background:var(--bg);border:1px solid var(--rule);padding:10px 12px}
+.ktype{font-size:9px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.kname{font-size:12px;color:var(--ink);margin-bottom:3px}
+.kdesc{font-size:10.5px;color:var(--soft);line-height:1.5}
+.path-list{list-style:none;margin-bottom:14px}
+.path-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:11.5px;color:#536254;line-height:1.55}
+.path-item:last-child{border-bottom:none}
+.path-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.confirm{background:var(--tgreen);border-left:2px solid var(--green);padding:10px 14px;font-size:11.5px;color:#536254;line-height:1.65;margin-bottom:14px}
+.tag-pill{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;margin-bottom:10px}
+.tag-green{background:var(--tgreen);color:var(--green)}
+.tag-gold{background:var(--tgold);color:var(--gold)}
+.tag-red{background:var(--tred);color:var(--red)}
+.footer{background:var(--bg);border-top:1px solid var(--rule);padding:12px 28px;text-align:center}
+.footer p{font-size:9.5px;color:var(--soft);line-height:1.6}
+@media(max-width:480px){.shell{margin:0;border-left:none;border-right:none}.kit-grid{grid-template-columns:1fr}.axis-row{flex-direction:column}.w-meta{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="shell" id="shell"></div>
+<script>
+// ── CONFIGURATION — set both values before deploying ──────────────────────────
+const CONFIG = {
+  DTM_EMAIL:          'dtm@baltdefcol.org',
+  POWER_AUTOMATE_URL: 'YOUR_POWER_AUTOMATE_HTTP_TRIGGER_URL'
+};
+// ─────────────────────────────────────────────────────────────────────────────
+
+const Qs=[
+  {id:'A1',sec:'A',label:'Your background',q:'Which best describes your current role?',note:'This contextualises your answers. It is not scored.',scenario:null,
+   opts:['Operational commander (brigade, division, or equivalent)','Staff officer at joint, operational, or strategic HQ','Defence policy, government advisory, or diplomatic role','Academic, research, or institutional role within a defence organisation'],
+   w:[0,0,0,0],axis:'ctx'},
+  {id:'A2',sec:'A',label:'Your background',q:'How would you describe your working relationship with English for dense professional material — doctrine, research papers, strategic documents?',note:null,scenario:null,
+   opts:['Fully comfortable: English is my primary professional language','Confident for most purposes; complex texts require more time','Comfortable in conversation; dense written English requires significant effort','English is a second or third professional language; I rely on rereading and sometimes translation'],
+   w:[0,0,0,0],axis:'ctx'},
+  {id:'B1',sec:'B',label:'Your experience with AI',q:'How would you honestly describe your current use of AI tools in your professional life?',note:'There is no expected answer. Respond based on what you actually do, not what you think you should do.',scenario:null,
+   opts:['I do not currently use AI tools and have limited personal experience with them','I have tried AI tools a few times but do not use them regularly or with confidence','I use AI tools regularly — for drafting, summarising, translating, or searching — and get useful results','AI tools are integrated into my daily professional workflow and I have explored their limits'],
+   w:[1,2,3,4],axis:'lit'},
+  {id:'B2',sec:'B',label:'Your experience with AI',q:'When an AI tool produces a summary or draft for you, what do you typically do next?',note:null,scenario:null,
+   opts:['Use it directly — the output is generally reliable enough for my purpose','Skim it for obvious errors or awkward phrasing before using it','Read it carefully, comparing key claims against the source material','Treat it as a rough draft and rewrite substantially, verifying all factual claims'],
+   w:[1,2,3,4],axis:'lit'},
+  {id:'B3',sec:'B',label:'Your experience with AI',q:'Have you used AI tools in connection with defence, security, or strategic analysis work?',note:null,scenario:null,
+   opts:['No — my AI use has been personal or administrative only','Occasionally, for research support, drafting policy papers, or preparing briefings','Regularly, for intelligence research, red-teaming, planning support, or strategic writing','Yes, and I have actively considered the security, governance, or classification implications of doing so'],
+   w:[1,2,3,4],axis:'lit'},
+  {id:'C1',sec:'C',label:'Applied scenario',q:'What most likely explains the omission, and what does it tell you about using this tool for doctrine work?',note:null,
+   scenario:{tag:'Document analysis',body:'You ask an AI assistant to summarise a 40-page doctrine document. The output is fluent, confident, and well-structured. You later discover it omitted an entire chapter covering legal obligations on autonomous systems.'},
+   opts:['The AI made a random error — re-running the query would likely include the missing chapter','The AI may have optimised for coherence and length rather than completeness. The omission could be systematic, not accidental — I would always verify against the source','The AI was not trained on this document type — a more specialised model would not make this error','AI summaries of legal or doctrinal content are inherently unreliable — manual reading is always required'],
+   w:[1,4,2,1],axis:'lit'},
+  {id:'C2',sec:'C',label:'Applied scenario',q:'Which approach produces the most reliable result when using an AI tool for this task?',note:null,
+   scenario:{tag:'Research task',body:'A colleague shares a research paper and asks you to extract the three core arguments for a briefing note. You have 20 minutes.'},
+   opts:['Paste the full text and ask: "What are the three key arguments in this paper?"','Ask the AI to identify the structure of the paper first, then extract claims section by section, then synthesise the top three','Ask the AI for a one-paragraph summary, then identify the arguments yourself from that output','Use the AI to pull direct quotes from the paper, then manually write the briefing note around them'],
+   w:[2,4,2,3],axis:'lit'},
+  {id:'C3',sec:'C',label:'Applied scenario',q:'Which approach best reflects responsible and effective use in an academic PME context?',note:'This reflects academic integrity norms that apply across senior military education institutions.',scenario:null,
+   opts:['Ask the AI to draft the full structure and key arguments, then edit for accuracy before submitting','Use the AI to critique the logic and flow of your own draft, then revise based on its feedback — disclosing AI assistance in your methodology note','Avoid AI tools entirely for academic work to ensure integrity is not compromised','Use the AI to produce a draft, rewrite it entirely in your own words, and submit without disclosure since the final text is yours'],
+   w:[2,4,1,1],axis:'lit'},
+  {id:'D1',sec:'D',label:'Command judgement',q:'As a senior officer, what is your first command concern?',note:'There is no single correct answer. This scenario is designed to explore how you think, not what you know.',
+   scenario:{tag:'Regional security scenario',body:'An AI-driven analytical model assigns a 74% probability of imminent instability in a neighbouring state. The assessment draws on six months of aggregated open-source data. Your J2 presents it as the primary basis for a force posture recommendation.'},
+   opts:['Confirming whether the 74% threshold aligns with your rules of engagement before adjusting force posture','Questioning whether adversarial data-shaping, selection bias, or HUMINT gaps might explain that figure','Requesting a human-only counter-analysis to surface conclusions the model structurally cannot reach','Treating the output as one input among several and initiating a standard contingency planning cycle'],
+   w:[1,3,4,2],axis:'cmd'},
+  {id:'D2',sec:'D',label:'Command judgement',q:'What is the most strategically significant risk in this situation?',note:null,
+   scenario:{tag:'Intelligence brief',body:'A diplomat briefs you using an AI-generated threat assessment. The document is fluent, internally consistent, and well-sourced. One paragraph contradicts a HUMINT report you received 48 hours ago.'},
+   opts:['The AI made a factual error that the diplomat did not catch','The document may have been deliberately shaped to shift your threat perception through plausible, internally consistent content','The HUMINT source may be compromised, making the AI assessment the more reliable input','The divergence reflects normal analytical uncertainty across different collection methods'],
+   w:[1,4,2,2],axis:'cmd'},
+  {id:'D3',sec:'D',label:'Command judgement',q:'How do you frame this situation for your staff and for legal and political oversight?',note:null,
+   scenario:{tag:'Joint exercise',body:'During a joint exercise, your AI-assisted C2 system recommends a fire mission. The logic is explainable in principle — but full verification requires 40 minutes. The tactical window is 12 minutes.'},
+   opts:['Proceed within the window — post-action verification satisfies Article 36 obligations','Abort — if the logic cannot be verified in time, the action cannot be authorised','Delegate to the system operator who has closest situational awareness','Use this as the defining case to pre-negotiate explainability standards with your legal adviser before the next exercise'],
+   w:[1,3,1,4],axis:'cmd'},
+  {id:'D4',sec:'D',label:'Command judgement',q:'Which statement most accurately describes how AI is changing the nature of command at the operational and strategic level?',note:null,scenario:null,
+   opts:['AI is primarily an efficiency tool — it speeds up existing processes without fundamentally changing decision-making','AI shifts the primary challenge from information scarcity to information verification — commanders must now govern what they trust, not only what they know','AI enables faster and more accurate decisions by removing human cognitive bias from the analysis','The principal risk is technical failure — human oversight resolves most governance concerns'],
+   w:[1,4,1,2],axis:'cmd'}
+];
+
+const PROFILES={
+  SA:{
+    label:'Strategic AI practitioner',sub:'Strong command judgement and practical AI proficiency',
+    tag:'tag-green',tagLabel:'Advanced pathway',
+    cmdTxt:'You approach AI with the scepticism and governance awareness appropriate to senior command. You understand that algorithmic outputs are contested analytical terrain, not neutral inputs. The curriculum will give you coalition governance frameworks, adversarial scenario work, and regional threat applications to take that instinct further.',
+    litTxt:'You have working proficiency with AI tools and understand the mechanics of reliability, prompting, and verification. Your work over the coming months will apply that capability to a doctrine-heavy, research-intensive academic environment — a different context from most operational AI use, and a productive one.',
+    pillars:[{n:'Strategic synthesis',s:85,c:'#1A5E35'},{n:'Algorithmic scepticism',s:82,c:'#1A5E35'},{n:'Practical AI literacy',s:78,c:'#496245'},{n:'Prompting and verification',s:80,c:'#1A5E35'},{n:'Governance awareness',s:75,c:'#496245'}],
+    kit:[{type:'Method',name:'Bayesian command intent',desc:'Updating strategic intent as AI-generated data challenges prior assessments in real time.'},{type:'Framework',name:'AI governance in coalition C2',desc:'Applying NATO and EU AI Act standards across multinational command structures.'},{type:'Tool',name:'Adversarial OSINT analysis',desc:'Detecting manipulation in AI-aggregated open-source intelligence at strategic level.'},{type:'Module',name:'AI in regional security contexts',desc:'Threat analysis augmented by machine learning: applications, limits, and risks.'}],
+    path:[{c:'#1A5E35',t:'Abbreviated digital induction (2 hours) — you are ready to proceed directly to applied modules.'},{c:'#1A5E35',t:'Direct access to AI-assisted research tools and the doctrine library from Day 1.'},{c:'#496245',t:'Optional: EU AI Act and NATO AI Ethics Principles in practice — governance deep-dive.'},{c:'#B8972A',t:'Recommended pre-reading on AI in joint operations shared before arrival.'}],
+    next:'Your Section D scenarios are the starting point for your first AI command seminar. Bring your analysis — not just your answer.',
+    week1:'You will begin with applied AI-assisted research tools on Day 1. The first seminar draws directly from your command scenario reasoning above.'
+  },
+  CT:{
+    label:'Command thinker, building the practical layer',sub:'Strong strategic instinct — practical AI skills to develop',
+    tag:'tag-gold',tagLabel:'Foundation tools support',
+    cmdTxt:'Your command judgement is at the right level for the High Command curriculum. You treat AI as contested analytical space rather than a neutral tool — that scepticism is the correct foundation. The programme will sharpen it through scenario work, coalition governance, and AI in operational planning.',
+    litTxt:'Your practical AI literacy is at an early stage — this is common for officers arriving from roles where AI has not yet been integrated into daily work. The tools and methods used throughout the programme will be introduced explicitly in your induction. You will not be behind — the support is built in.',
+    pillars:[{n:'Strategic synthesis',s:78,c:'#1A5E35'},{n:'Algorithmic scepticism',s:74,c:'#1A5E35'},{n:'Practical AI literacy',s:42,c:'#B8972A'},{n:'Prompting and verification',s:38,c:'#B8972A'},{n:'Governance awareness',s:58,c:'#496245'}],
+    kit:[{type:'Foundation',name:'AI tools for staff work',desc:'Structured introduction to prompting, output verification, and the tools used across the programme.'},{type:'Method',name:'Red-teaming AI outputs',desc:'Applying your command scepticism to the practical layer: interrogating AI-generated analysis.'},{type:'Module',name:'Research with AI: doctrine focus',desc:'Using AI effectively in a text-heavy, doctrine-intensive academic environment.'},{type:'Framework',name:'EU AI Act essentials',desc:'What the governance framework means for your work as a senior officer.'}],
+    path:[{c:'#1A5E35',t:'Full digital induction (half-day): AI tools walkthrough, hands-on prompt session, platform orientation.'},{c:'#1A5E35',t:'Paired with a faculty mentor for the first two weeks of AI-assisted coursework.'},{c:'#B8972A',t:'Foundation module: using AI for research and analysis — provided before the programme begins.'},{c:'#496245',t:'AI use policy and academic integrity guide provided on Day 1.'}],
+    next:'Your induction includes a structured half-day practical session. It is designed around your profile — not general orientation.',
+    week1:'You will complete a hands-on AI tools session in Week 1 before any AI-assisted coursework is required. Your mentor is assigned from your first day.'
+  },
+  PP:{
+    label:'Proficient practitioner, deepening command thinking',sub:'Strong AI literacy — the strategic command layer to develop',
+    tag:'tag-gold',tagLabel:'Strategic seminar track',
+    cmdTxt:'Your practical AI proficiency is a genuine asset. You will engage with AI-assisted research, doctrine analysis, and drafting tools from the first week without a learning curve. Your task is to bring that same critical rigour to the command-level questions: when not to trust the output, and how to govern AI under operational pressure.',
+    litTxt:'You are comfortable with AI tools and understand verification and prompting well. The programme will challenge you to apply that capability to the command dimension: adversarial AI environments, coalition governance, and the geopolitical limits of algorithmic analysis. Practitioners find this the hardest layer — and the most valuable.',
+    pillars:[{n:'Strategic synthesis',s:48,c:'#B8972A'},{n:'Algorithmic scepticism',s:52,c:'#B8972A'},{n:'Practical AI literacy',s:80,c:'#1A5E35'},{n:'Prompting and verification',s:82,c:'#1A5E35'},{n:'Governance awareness',s:58,c:'#496245'}],
+    kit:[{type:'Seminar',name:'AI governance under pressure',desc:'Command decision-making when the AI output is the primary input and time is short.'},{type:'Framework',name:'Adversarial AI environments',desc:'How state actors shape AI-aggregated intelligence to influence adversary decisions.'},{type:'Method',name:'Coalition AI interoperability',desc:'Governing AI tools across multinational structures with different risk thresholds.'},{type:'Module',name:'Legal accountability in AI-enabled ops',desc:'Article 36, IHL, and the explainability requirement when AI recommends lethal action.'}],
+    path:[{c:'#1A5E35',t:'Abbreviated digital induction (1 hour) — platform orientation only, tools are familiar.'},{c:'#B8972A',t:'Priority enrolment in the Strategic AI Seminar series beginning Week 2.'},{c:'#B8972A',t:'Pre-reading: adversarial AI and coalition governance — shared before arrival.'},{c:'#496245',t:'AI academic integrity guide provided on Day 1 — academic context differs from operational use.'}],
+    next:'Your strategic AI seminar begins in Week 2. The Section D scenarios you worked through above are used as the basis for the first session.',
+    week1:'Your tools induction is abbreviated — you can begin AI-assisted coursework immediately. The command layer opens in your first seminar in Week 2.'
+  },
+  EX:{
+    label:'Building your AI foundation',sub:'New to AI tools — full induction and structured support prepared',
+    tag:'tag-red',tagLabel:'Full induction pathway',
+    cmdTxt:'Your scenarios showed thoughtful command instinct — an important starting point. The programme will develop that into a structured framework for evaluating AI systems, governing algorithmic inputs, and leading through AI-enabled uncertainty. You do not need prior AI experience to do this well; you need the right questions, and those are built into the curriculum.',
+    litTxt:'You are new to AI tools. This is not a disadvantage — it means you will build sound habits from the start rather than having to unlearn shortcuts. Your induction is designed for your starting point: practical, hands-on, at your pace. By the end of Week 1 you will have the tools and the vocabulary to engage with every part of the curriculum.',
+    pillars:[{n:'Strategic synthesis',s:35,c:'#9B2335'},{n:'Algorithmic scepticism',s:40,c:'#B8972A'},{n:'Practical AI literacy',s:25,c:'#9B2335'},{n:'Prompting and verification',s:28,c:'#9B2335'},{n:'Governance awareness',s:42,c:'#B8972A'}],
+    kit:[{type:'Foundation',name:'AI basics for senior officers',desc:'What AI tools do, what they cannot do, and how to use them safely in a professional context.'},{type:'Guide',name:'Prompting for defence work',desc:'A practical, role-level guide to getting useful outputs from AI tools without shortcuts.'},{type:'Module',name:'AI verification and source integrity',desc:'How to check AI outputs before using them — a practical skill for doctrine and research work.'},{type:'Support',name:'1-to-1 digital mentor',desc:'A dedicated mentor for your first two weeks. Not an IT helpdesk — a peer who uses these tools in your kind of work.'}],
+    path:[{c:'#9B2335',t:'Full digital induction (half-day, Day 1, Week 1): AI tools from scratch, no prior knowledge assumed.'},{c:'#9B2335',t:'AI foundation module begins before Week 2: prompting, verification, academic integrity, and platform use.'},{c:'#B8972A',t:'1-to-1 digital mentor assigned — available for the first two weeks and on-call thereafter.'},{c:'#496245',t:'No AI-assisted coursework required until after the foundation module is complete.'}],
+    next:'You will receive your pre-arrival reading pack and a short orientation video before your induction. Nothing is assumed. You begin from where you are.',
+    week1:'Your entire Week 1 is designed around building the foundation at your pace. No AI-assisted coursework is required until you have completed the tools module.'
+  }
+};
+
+let cur=0,answers=[],litScore=0,cmdScore=0;
+let studentName='',studentEmail='',studentRole='',studentLang='';
+const totalQ=Qs.length;
+
+function hdr(prog){
+  return`<div class="hdr">
+    <div class="hdr-sup">Baltic Defence College · AI Readiness Assessment · JCGSC / HCSC 2026</div>
+    <h1>How prepared are you to work with AI at the command level?</h1>
+    <div class="prog-bg"><div class="prog-fill" style="width:${prog}%"></div></div>
+  </div>`;
+}
+
+function strip(sec,qi){
+  const labels={A:'Section A — your background',B:'Section B — your AI experience',C:'Section C — applied scenarios',D:'Section D — command judgement'};
+  return`<div class="strip"><span class="strip-lbl">${labels[sec]||sec}</span><span class="strip-step">Question ${qi} of ${totalQ}</span></div>`;
+}
+
+function profileKey(){
+  const litPct=Math.min(100,Math.round((litScore/24)*100));
+  const cmdPct=Math.min(100,Math.round((cmdScore/16)*100));
+  if(litPct>=55&&cmdPct>=55)return'SA';
+  if(cmdPct>=55&&litPct<55)return'CT';
+  if(litPct>=55&&cmdPct<55)return'PP';
+  return'EX';
+}
+function getProfile(){return PROFILES[profileKey()];}
+
+function renderWelcome(){
+  document.getElementById('shell').innerHTML=`
+    ${hdr(0)}
+    <div class="body">
+      <div class="w-intro">
+        <p>This assessment takes <strong>12 minutes</strong>. It works on any device — no login required.</p>
+        <p>It measures two things: how you think about AI at the command and strategic level, and how much practical experience you have with AI tools in your work. Neither is better than the other. The result tells the college what support to prepare for you before Day 1.</p>
+        <p>There are no right or wrong answers. Answer based on what you actually do and how you actually think — not what you expect the college wants to hear.</p>
+      </div>
+      <div class="w-meta">
+        <div class="w-meta-item"><div class="w-meta-n">12 questions</div></div>
+        <div class="w-meta-item"><div class="w-meta-n">~12 minutes</div></div>
+        <div class="w-meta-item"><div class="w-meta-n">Any device</div></div>
+        <div class="w-meta-item"><div class="w-meta-n">No login</div></div>
+      </div>
+      <div class="data-note">Your answers are used to prepare your induction pathway and brief your faculty team before you arrive. They are not graded. Your profile is sent to you by email and shared securely with the course director.</div>
+      <div class="nav"><span></span><span></span><button class="btn-p" onclick="startAssessment()">Begin assessment</button></div>
+    </div>
+    <div class="footer"><p>BALTDEFCOL · Senior Leadership Programme · AI Readiness Assessment · 2026 · UNCLASSIFIED</p></div>`;
+}
+
+function renderQ(){
+  const q=Qs[cur];const qi=cur+1;
+  const prog=Math.round((cur/totalQ)*100);const sel=answers[cur];
+  const scHtml=q.scenario?`<div class="scenario"><div class="sc-tag">${q.scenario.tag}</div><div class="sc-body">${q.scenario.body}</div></div>`:'';
+  const noteHtml=q.note?`<div class="note">${q.note}</div>`:'';
+  const optsHtml=q.opts.map((o,i)=>`<div class="opt ${sel===i?'sel':''}" onclick="pick(${i})"><div class="opt-ltr">${String.fromCharCode(65+i)}</div><div class="opt-txt">${o}</div></div>`).join('');
+  const backBtn=cur>0?`<button class="btn-s" onclick="goBack()">Back</button>`:`<span></span>`;
+  const nextLbl=cur===totalQ-1?'Continue to your profile':'Next';
+  document.getElementById('shell').innerHTML=`
+    ${hdr(prog)}${strip(q.sec,qi)}
+    <div class="body">
+      <div class="q-label">${q.label}</div>${scHtml}
+      <div class="question">${q.q}</div>${noteHtml}
+      <div class="opts">${optsHtml}</div>
+      <div class="nav">${backBtn}<span class="step-info">${qi} of ${totalQ}</span><button class="btn-p" ${sel===undefined?'disabled':''} onclick="advance()">${nextLbl}</button></div>
+    </div>
+    <div class="footer"><p>BALTDEFCOL · AI Readiness Assessment · UNCLASSIFIED</p></div>`;
+}
+
+function renderCapture(){
+  document.getElementById('shell').innerHTML=`
+    ${hdr(98)}
+    <div class="strip"><span class="strip-lbl">Almost done</span><span class="strip-step">Your profile is ready</span></div>
+    <div class="body">
+      <div class="cap-intro">Your assessment is complete. Enter your name and email address to receive your personal profile. The course team will also receive a version to help prepare your induction.</div>
+      <div class="field"><label>Full name (rank and name)</label><input type="text" id="inp-name" placeholder="e.g. Colonel J. Kalnins" autocomplete="name"><div class="err" id="err-name">Please enter your name</div></div>
+      <div class="field"><label>Military or institutional email address</label><input type="email" id="inp-email" placeholder="your.name@institution.mil" autocomplete="email"><div class="err" id="err-email">Please enter a valid email address</div></div>
+      <div class="data-note">Your profile is sent to this address immediately. A detailed version — including your scores, flags, and recommended pathway — is sent securely to the DTM and course director.</div>
+      <div class="nav"><button class="btn-s" onclick="backToLastQ()">Back</button><span></span><button class="btn-p" onclick="submit()">Send my profile</button></div>
+    </div>
+    <div class="footer"><p>BALTDEFCOL · AI Readiness Assessment · UNCLASSIFIED</p></div>`;
+}
+
+function renderSending(){
+  document.getElementById('shell').innerHTML=`${hdr(99)}<div class="sending"><div class="spinner"></div><p>Sending your profile&hellip;</p></div>`;
+}
+
+function renderResult(){
+  const p=getProfile();
+  const cmdPct=Math.min(100,Math.round((cmdScore/16)*100));
+  const litPct=Math.min(100,Math.round((litScore/24)*100));
+  const pillarsHtml=p.pillars.map(pl=>`<div class="prow"><div class="plbl">${pl.n}</div><div class="ptrack"><div class="pfill" style="width:0%;background:${pl.c}" data-target="${pl.s}"></div></div><div class="pscore">${pl.s}%</div></div>`).join('');
+  const kitHtml=p.kit.map(k=>`<div class="kcard"><div class="ktype">${k.type}</div><div class="kname">${k.name}</div><div class="kdesc">${k.desc}</div></div>`).join('');
+  const pathHtml=p.path.map(o=>`<li class="path-item"><div class="path-dot" style="background:${o.c}"></div><span>${o.t}</span></li>`).join('');
+  document.getElementById('shell').innerHTML=`
+    <div class="res-hdr">
+      <div class="res-eyebrow">Your AI readiness profile · BALTDEFCOL 2026</div>
+      <h2>${p.label}</h2><div class="res-sub">${p.sub}</div>
+      <div class="axis-row">
+        <div class="ax-box"><div class="ax-lbl">Command axis</div><div class="ax-val">${cmdPct}%</div><div class="ax-desc">Strategic AI maturity</div></div>
+        <div class="ax-box"><div class="ax-lbl">Literacy axis</div><div class="ax-val">${litPct}%</div><div class="ax-desc">Practical AI proficiency</div></div>
+      </div>
+    </div>
+    <div class="rb">
+      <div class="tag-pill ${p.tag}">${p.tagLabel}</div>
+      <div class="rb-sh">At the command level</div><div class="insight g">${p.cmdTxt}</div>
+      <div class="rb-sh">In practical AI use</div><div class="insight a">${p.litTxt}</div>
+      <div class="rb-sh" style="margin-top:16px">Your AI competency profile</div>
+      <div class="pillars">${pillarsHtml}</div>
+      <div class="rb-sh">Prepared for your arrival</div><div class="kit-grid">${kitHtml}</div>
+      <div class="rb-sh" style="margin-top:16px">Your induction pathway</div>
+      <ul class="path-list">${pathHtml}</ul>
+      <div class="rb-sh" style="margin-top:16px">What happens next</div>
+      <div class="insight">${p.next}</div>
+      <div class="rb-sh">Your first week</div><div class="insight g">${p.week1}</div>
+      <div class="confirm">A copy of this profile has been sent to <strong>${studentEmail}</strong>. The course team will use it to prepare your induction. Your Section D scenarios open your first AI command seminar — bring your thinking.</div>
+      <div style="text-align:center;padding-top:8px"><button class="btn-s" onclick="restart()">Retake assessment</button></div>
+    </div>
+    <div class="footer"><p>BALTDEFCOL · Senior Leadership Programme · AI Readiness Assessment · 2026 · UNCLASSIFIED</p></div>`;
+  setTimeout(()=>{document.querySelectorAll('.pfill').forEach(el=>{el.style.width=el.dataset.target+'%';});},150);
+}
+
+function startAssessment(){renderQ();}
+function pick(i){answers[cur]=i;renderQ();}
+
+function advance(){
+  if(answers[cur]===undefined)return;
+  const q=Qs[cur];const score=q.w[answers[cur]];
+  if(q.axis==='lit')litScore+=score;
+  if(q.axis==='cmd')cmdScore+=score;
+  if(q.id==='A1')studentRole=q.opts[answers[cur]];
+  if(q.id==='A2')studentLang=q.opts[answers[cur]];
+  cur++;
+  if(cur>=totalQ)renderCapture();else renderQ();
+}
+
+function goBack(){
+  if(cur===0)return;cur--;
+  const q=Qs[cur];
+  if(answers[cur]!==undefined){const score=q.w[answers[cur]];if(q.axis==='lit')litScore-=score;if(q.axis==='cmd')cmdScore-=score;}
+  renderQ();
+}
+
+function backToLastQ(){
+  cur=totalQ-1;const q=Qs[cur];
+  if(answers[cur]!==undefined){const score=q.w[answers[cur]];if(q.axis==='lit')litScore-=score;if(q.axis==='cmd')cmdScore-=score;}
+  renderQ();
+}
+
+function validate(){
+  let ok=true;
+  const name=document.getElementById('inp-name').value.trim();
+  const email=document.getElementById('inp-email').value.trim();
+  const errN=document.getElementById('err-name');const errE=document.getElementById('err-email');
+  if(!name){errN.style.display='block';ok=false;}else{errN.style.display='none';}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){errE.style.display='block';ok=false;}else{errE.style.display='none';}
+  if(ok){studentName=name;studentEmail=email;}
+  return ok;
+}
+
+function buildAnswerTable(){
+  return Qs.map((q,i)=>{
+    const ans=answers[i];
+    const letter=ans!==undefined?String.fromCharCode(65+ans):'-';
+    const text=ans!==undefined?q.opts[ans]:'-';
+    const score=ans!==undefined?q.w[ans]:0;
+    const axis=q.axis==='ctx'?'Context':q.axis==='lit'?'Literacy':'Command';
+    return`Q${i+1} [${q.id}] [${axis}] | ${letter} | Score: ${score} | ${text}`;
+  }).join('\n');
+}
+
+function buildFlags(){
+  const litPct=Math.min(100,Math.round((litScore/24)*100));
+  const cmdPct=Math.min(100,Math.round((cmdScore/16)*100));
+  const flags=[];
+  if(litPct<40)flags.push('Low literacy score — foundation AI tools module mandatory before Week 2');
+  if(cmdPct<40)flags.push('Low command score — strategic AI seminar recommended Week 1');
+  if(studentLang.includes('second')||studentLang.includes('third')||studentLang.includes('significant'))flags.push('Language support may be beneficial for doctrine-heavy modules');
+  if(flags.length===0)flags.push('No specific flags — standard induction pathway applies');
+  return flags.join(' | ');
+}
+
+function submit(){
+  if(!validate())return;
+  renderSending();
+  const p=getProfile();const pk=profileKey();
+  const cmdPct=Math.min(100,Math.round((cmdScore/16)*100));
+  const litPct=Math.min(100,Math.round((litScore/24)*100));
+  const flags=buildFlags();const ts=new Date().toISOString();
+
+  const payload={
+    timestamp:ts,name:studentName,email:studentEmail,
+    role:studentRole,language:studentLang,
+    profile_key:pk,profile_label:p.label,profile_sub:p.sub,
+    lit_score:litScore,cmd_score:cmdScore,
+    lit_pct:litPct,cmd_pct:cmdPct,
+    cmd_pct_display:cmdPct+'%',lit_pct_display:litPct+'%',
+    flags:flags,answer_table:buildAnswerTable(),
+    student_profile:p.label,student_sub:p.sub,
+    student_week1:p.week1,student_next:p.next,
+    student_pathway:p.path.map(o=>o.t).join('\n\n'),
+    dtm_email:CONFIG.DTM_EMAIL
+  };
+
+  Qs.forEach((q,i)=>{
+    payload[`q${i+1}_id`]=q.id;
+    payload[`q${i+1}_ans`]=answers[i];
+    payload[`q${i+1}_score`]=q.w[answers[i]||0];
+  });
+
+  fetch(CONFIG.POWER_AUTOMATE_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  })
+  .catch(()=>{})
+  .finally(()=>{renderResult();});
+}
+
+function restart(){
+  cur=0;answers=[];litScore=0;cmdScore=0;
+  studentName='';studentEmail='';studentRole='';studentLang='';
+  renderWelcome();
+}
+
+renderWelcome();
+</script>
+</body>
+</html>
